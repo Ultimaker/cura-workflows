@@ -97,7 +97,7 @@ jobs:
   windows-arm-installer:
     name: Create Windows ARM64 installer
     uses: ./.github/workflows/cura-installer-windows-arm.yml
-    if: false
+    # if: false
     with:
       cura_conan_version: ${{ inputs.cura_conan_version }}
       package_overrides: ${{ inputs.package_overrides }}
