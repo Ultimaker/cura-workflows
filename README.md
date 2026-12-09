@@ -14,7 +14,19 @@ The config sets up remotes pointing to **https://conan.ultimaker.com**:
 
 ### Authentication
 
-To log in or publish packages:
+#### GitHub Actions CI (Workload Identity Federation — Default)
+`setup-build-environment` authenticates to `conan.ultimaker.com` via **GCP Workload Identity Federation (WIF)** by default (`use_wif: true`), so static `CONAN_USER` / `CONAN_PASS` secrets are no longer required.
+
+Configure these **Ultimaker GitHub Organization Variables** (non-secret):
+- `CONAN_WIF_PROVIDER`: GCP Workload Identity Provider resource path
+- `CONAN_WIF_PROJECT_ID`: GCP project ID hosting the Conan publisher tokens
+- `CONAN_WIF_PUBLIC_SA`: GCP service account email for public `cura-conan2` publishing
+- `CONAN_WIF_PRIVATE_SA`: GCP service account email for private `cura-private-conan2` access (CEL-restricted to private `Ultimaker` repos)
+
+Calling workflows must grant `permissions: id-token: write`. Pass `use_wif: false` only if falling back to legacy static `conan_user` / `conan_password` inputs.
+
+#### Local Developers
+To log in or publish packages locally:
 1. Log in to [conan.ultimaker.com](https://conan.ultimaker.com) via Microsoft Entra ID (SSO).
 2. Go to **Settings > Applications** (`https://conan.ultimaker.com/user/settings/applications`) and generate a **Personal Access Token (PAT)**.
 3. Authenticate locally:
