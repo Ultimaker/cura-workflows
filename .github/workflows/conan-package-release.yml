@@ -68,6 +68,7 @@ on:
         type: boolean
 
 permissions:
+  id-token: write
   contents: read
 
 jobs:

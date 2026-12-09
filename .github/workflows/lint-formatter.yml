@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Setup the build environment
         uses: ultimaker/cura-workflows/.github/actions/setup-build-environment@main
+        with:
+          use_wif: false
 
       - uses: greguintow/get-diff-action@v7
         with:

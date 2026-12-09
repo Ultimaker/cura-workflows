@@ -12,6 +12,7 @@ jobs:
       - name: Setup the build environment
         uses: ultimaker/cura-workflows/.github/actions/setup-build-environment@main
         with:
+          use_wif: false
           install_system_dependencies: true
 
       - uses: greguintow/get-diff-action@v7

@@ -80,6 +80,7 @@ jobs:
       - name: Setup the build environment
         uses: ultimaker/cura-workflows/.github/actions/setup-build-environment@main
         with:
+          use_wif: false
           repository: ${{ inputs.repository }}
           branch: ${{ inputs.branch }}
 
