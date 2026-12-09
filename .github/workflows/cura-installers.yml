@@ -30,6 +30,10 @@ on:
         type: boolean
 
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   windows-installer:
     name: Create Windows installer

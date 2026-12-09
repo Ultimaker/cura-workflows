@@ -49,6 +49,7 @@ on:
         type: string
 
 permissions:
+  id-token: write
   contents: write
   deployments: write
 

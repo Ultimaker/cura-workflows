@@ -11,6 +11,7 @@ on:
         value: ${{ jobs.extract-ticket.outputs.ticket }}
 
 permissions:
+  id-token: write
   contents: read
 
 jobs:

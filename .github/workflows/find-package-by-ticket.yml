@@ -28,6 +28,7 @@ on:
         value: ${{ jobs.find-packages.outputs.package_overrides }}
 
 permissions:
+  id-token: write
   contents: read
 
 jobs:
