@@ -44,7 +44,8 @@ jobs:
         with:
           conan_user: ${{ secrets.CONAN_USER }}
           conan_password: ${{ secrets.CONAN_PASS }}
-          private_data: true
+          private_data: ${{ github.event.repository.private == true }}
+          use_wif: ${{ github.event.repository.private == true }}
 
       - name: Discover Conan Packages
         id: conan_search
