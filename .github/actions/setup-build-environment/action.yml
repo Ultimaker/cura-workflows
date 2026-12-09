@@ -27,6 +27,12 @@ inputs:
     default: false
     type: boolean
 
+  use_wif:
+    description: 'Authenticate to conan.ultimaker.com via GCP Workload Identity Federation instead of static conan_user/conan_password secrets (requires permissions: id-token: write)'
+    required: false
+    default: false
+    type: boolean
+
   install_system_dependencies:
     required: false
     default: false
@@ -156,17 +162,18 @@ runs:
         conan profile detect -f
         conan config install https://github.com/Ultimaker/conan-config.git -a "-b ${{ inputs.conan_config_branch }}"
 
-        # Authenticate with cura-conan2 (conan.ultimaker.com) if credentials are provided.
-        # Note: Anonymous read is supported for public packages; authentication is required for publishing.
-        if [ "${{ inputs.conan_user }}" != "" ] && [ "${{ inputs.conan_password }}" != "" ]; then
-          conan remote login cura-conan2 ${{ inputs.conan_user }} -p ${{ inputs.conan_password }}
-        fi
-
-        # cura-private-conan2 is disabled by default in remotes.json; enable and authenticate if private data is needed.
+        # cura-private-conan2 is disabled by default in remotes.json; enable if private data is needed.
         if [ "${{ inputs.private_data }}" == "true" ]; then
           conan remote enable cura-private-conan2
-          if [ "${{ inputs.conan_user }}" != "" ] && [ "${{ inputs.conan_password }}" != "" ]; then
-            conan remote login cura-private-conan2 ${{ inputs.conan_user }} -p ${{ inputs.conan_password }}
+        fi
+
+        # Static credential auth (skipped when use_wif is true; WIF steps below handle login).
+        if [ "${{ inputs.use_wif }}" != "true" ] && [ "${{ inputs.conan_user }}" != "" ] && [ "${{ inputs.conan_password }}" != "" ]; then
+          if [ "${{ inputs.private_data }}" == "true" ]; then
+            # Private bot tokens only need auth on cura-private-conan2; public cura-conan2 supports anonymous reads.
+            conan remote login cura-private-conan2 "${{ inputs.conan_user }}" -p "${{ inputs.conan_password }}"
+          else
+            conan remote login cura-conan2 "${{ inputs.conan_user }}" -p "${{ inputs.conan_password }}"
           fi
         fi
 
@@ -177,3 +184,45 @@ runs:
           echo "package_name=$package_name" >> $GITHUB_OUTPUT
           echo "package_version=$package_version" >> $GITHUB_OUTPUT
         fi
+
+    - name: Authenticate to GCP via WIF (Public Publisher)
+      if: ${{ inputs.use_wif == true && inputs.private_data != true }}
+      uses: google-github-actions/auth@v2
+      with:
+        workload_identity_provider: 'projects/460237691871/locations/global/workloadIdentityPools/github-actions-pool/providers/github-provider'
+        service_account: 'sa-conan-public-publisher@um-gitea-cura.iam.gserviceaccount.com'
+
+    - name: Fetch Public Conan Publisher Token (WIF)
+      if: ${{ inputs.use_wif == true && inputs.private_data != true }}
+      id: wif-public-secret
+      uses: google-github-actions/get-secretmanager-secrets@v2
+      with:
+        secrets: |-
+          token:um-gitea-cura/gitea-conan-public-token
+
+    - name: Login to cura-conan2 (WIF)
+      if: ${{ inputs.use_wif == true && inputs.private_data != true }}
+      shell: bash
+      run: |
+        conan remote login cura-conan2 gha-cura-public-publisher -p "${{ steps.wif-public-secret.outputs.token }}"
+
+    - name: Authenticate to GCP via WIF (Private Publisher)
+      if: ${{ inputs.use_wif == true && inputs.private_data == true }}
+      uses: google-github-actions/auth@v2
+      with:
+        workload_identity_provider: 'projects/460237691871/locations/global/workloadIdentityPools/github-actions-pool/providers/github-provider'
+        service_account: 'sa-conan-private-publisher@um-gitea-cura.iam.gserviceaccount.com'
+
+    - name: Fetch Private Conan Publisher Token (WIF)
+      if: ${{ inputs.use_wif == true && inputs.private_data == true }}
+      id: wif-private-secret
+      uses: google-github-actions/get-secretmanager-secrets@v2
+      with:
+        secrets: |-
+          token:um-gitea-cura/gitea-conan-private-token
+
+    - name: Login to cura-private-conan2 (WIF)
+      if: ${{ inputs.use_wif == true && inputs.private_data == true }}
+      shell: bash
+      run: |
+        conan remote login cura-private-conan2 gha-cura-private-publisher -p "${{ steps.wif-private-secret.outputs.token }}"
