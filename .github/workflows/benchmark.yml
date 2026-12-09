@@ -49,7 +49,6 @@ on:
         type: string
 
 permissions:
-  id-token: write
   contents: write
   deployments: write
 
@@ -61,6 +60,7 @@ jobs:
       - name: Setup the build environment
         uses: ultimaker/cura-workflows/.github/actions/setup-build-environment@main
         with:
+          use_wif: false
           install_system_dependencies: true
 
       - name: Set package overrides

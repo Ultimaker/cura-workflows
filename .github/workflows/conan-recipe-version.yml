@@ -62,10 +62,6 @@ on:
         description: "The most recent version for the user+channel: <name>/<version>@<user>/<channel>"
         value: ${{ jobs.make-versions.outputs.package_version_latest }}
 
-permissions:
-  contents: read
-  id-token: write
-
 jobs:
   make-versions:
     name: Generate version numbers
@@ -84,6 +80,7 @@ jobs:
       - name: Setup the build environment
         uses: ultimaker/cura-workflows/.github/actions/setup-build-environment@main
         with:
+          use_wif: false
           repository: ${{ inputs.repository }}
           branch: ${{ inputs.branch }}
 

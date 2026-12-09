@@ -13,10 +13,6 @@ on:
         required: true
         type: string
 
-permissions:
-  contents: read
-  id-token: write
-
 jobs:
   lint-formatter-job:
     name: Auto-apply file formatting
@@ -25,6 +21,8 @@ jobs:
     steps:
       - name: Setup the build environment
         uses: ultimaker/cura-workflows/.github/actions/setup-build-environment@main
+        with:
+          use_wif: false
 
       - uses: greguintow/get-diff-action@v7
         with:
