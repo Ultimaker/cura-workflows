@@ -9,8 +9,8 @@ conan config install https://github.com/Ultimaker/conan-config.git -a "-b master
 ```
 
 The config sets up remotes pointing to **https://conan.ultimaker.com**:
-- `cura-conan2`: Public registry (`https://conan.ultimaker.com/api/packages/cura/conan`). Anonymous reads are allowed without authentication.
-- `cura-private-conan2`: Private registry (`https://conan.ultimaker.com/api/packages/cura-private/conan`). Requires authentication.
+- `cura`: Public registry (`https://conan.ultimaker.com/api/packages/cura/conan`). Anonymous reads are allowed without authentication.
+- `cura-private`: Private registry (`https://conan.ultimaker.com/api/packages/cura-private/conan`). Requires authentication.
 
 ### Authentication
 
@@ -20,8 +20,8 @@ The config sets up remotes pointing to **https://conan.ultimaker.com**:
 Configure these **Ultimaker GitHub Organization Variables** (non-secret):
 - `CONAN_WIF_PROVIDER`: GCP Workload Identity Provider resource path
 - `CONAN_WIF_PROJECT_ID`: GCP project ID hosting the Conan publisher tokens
-- `CONAN_WIF_PUBLIC_SA`: GCP service account email for public `cura-conan2` publishing
-- `CONAN_WIF_PRIVATE_SA`: GCP service account email for private `cura-private-conan2` access (CEL-restricted to private `Ultimaker` repos)
+- `CONAN_WIF_PUBLIC_SA`: GCP service account email for public `cura` publishing
+- `CONAN_WIF_PRIVATE_SA`: GCP service account email for private `cura-private` access (CEL-restricted to private `Ultimaker` repos)
 
 Calling workflows must grant `permissions: id-token: write`. Pass `use_wif: false` only if falling back to legacy static `conan_user` / `conan_password` inputs.
 
@@ -31,8 +31,8 @@ To log in or publish packages locally:
 2. Go to **Settings > Applications** (`https://conan.ultimaker.com/user/settings/applications`) and generate a **Personal Access Token (PAT)**.
 3. Authenticate locally:
    ```bash
-   conan remote login cura-conan2 <your_username> -p <your_pat_token>
-   conan remote login cura-private-conan2 <your_username> -p <your_pat_token>
+   conan remote login cura <your_username> -p <your_pat_token>
+   conan remote login cura-private <your_username> -p <your_pat_token>
    ```
 
 ## Pipeline caching over workflows
