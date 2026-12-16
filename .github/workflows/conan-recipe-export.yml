@@ -61,8 +61,6 @@ jobs:
           conan_wif_private_sa: ${{ vars.CONAN_WIF_PRIVATE_SA }}
           repository: ${{ inputs.repository }}
           branch: ${{ inputs.branch }}
-          conan_user: ${{ secrets.CONAN_USER }}
-          conan_password: ${{ secrets.CONAN_PASS }}
           private_data: ${{ inputs.private_data }}
 
       - name: Export the Package to local cache

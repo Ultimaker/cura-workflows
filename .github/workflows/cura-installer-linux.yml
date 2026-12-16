@@ -68,8 +68,6 @@ jobs:
           conan_wif_project_id: ${{ vars.CONAN_WIF_PROJECT_ID }}
           conan_wif_public_sa: ${{ vars.CONAN_WIF_PUBLIC_SA }}
           conan_wif_private_sa: ${{ vars.CONAN_WIF_PRIVATE_SA }}
-          conan_user: ${{ inputs.private_data && secrets.CONAN_USER || '' }}
-          conan_password: ${{ inputs.private_data && secrets.CONAN_PASS || '' }}
           private_data: ${{ inputs.private_data }}
           use_wif: ${{ inputs.private_data }}
           conan_config_branch: ${{ inputs.conan_config_branch }}
