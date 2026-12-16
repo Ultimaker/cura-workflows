@@ -189,6 +189,10 @@ runs:
         # cura-private is disabled by default in remotes.json; enable if private data is needed.
         if [ "${{ inputs.private_data }}" == "true" ]; then
           conan remote enable cura-private
+          if [ "${{ inputs.conan_user }}" != "" ] && [ "${{ inputs.conan_password }}" != "" ]; then
+            # Private bot tokens only need auth on cura-private; public cura supports anonymous reads.
+            conan remote login cura-private "${{ inputs.conan_user }}" -p "${{ inputs.conan_password }}"
+          fi
         fi
 
         # Static credential auth (skipped when use_wif is true; WIF steps below handle login).
@@ -199,6 +203,8 @@ runs:
           else
             conan remote login cura "${{ inputs.conan_user }}" -p "${{ inputs.conan_password }}"
           fi
+        elif [ "${{ inputs.conan_user }}" != "" ] && [ "${{ inputs.conan_password }}" != "" ]; then
+          conan remote login cura "${{ inputs.conan_user }}" -p "${{ inputs.conan_password }}"
         fi
 
         if [[ -f ${{ inputs.repository_path }}/conanfile.py ]]; then
