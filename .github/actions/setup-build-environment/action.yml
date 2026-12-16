@@ -154,13 +154,13 @@ runs:
         conan config install https://github.com/Ultimaker/conan-config.git -a "-b ${{ inputs.conan_config_branch }}"
 
         if [ "${{ inputs.conan_user }}" != "" ] && [ "${{ inputs.conan_password }}" != "" ]; then
-          conan remote login cura-conan2 ${{ inputs.conan_user }} -p ${{ inputs.conan_password }}
+          conan remote login cura ${{ inputs.conan_user }} -p ${{ inputs.conan_password }}
         fi
 
         if [ "${{ inputs.private_data }}" == "true" ]; then
-          conan remote enable cura-private-conan2
+          conan remote enable cura-private
           if [ "${{ inputs.conan_user }}" != "" ] && [ "${{ inputs.conan_password }}" != "" ]; then
-            conan remote login cura-private-conan2 ${{ inputs.conan_user }} -p ${{ inputs.conan_password }}
+            conan remote login cura-private ${{ inputs.conan_user }} -p ${{ inputs.conan_password }}
           fi
         fi
 

@@ -17,7 +17,7 @@ def upload_conan_package(args):
           package_recipes = [package]
 
         for package in package_recipes:
-            remote = "cura-private-conan2" if (args.private or "@internal" in package) else "cura-conan2"
+            remote = "cura-private" if (args.private or "@internal" in package) else "cura"
 
             print(f"Upload package {package} to {remote}")
             if not args.dry_run:
