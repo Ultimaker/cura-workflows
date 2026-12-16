@@ -149,6 +149,19 @@ jobs:
           $env:PATH += ";$pydir;$pydir/Scripts"
           python Cura-workflows/runner_scripts/cleanup_distribution.py dist\UltiMaker-Cura --conandata _cura_sources\conandata.yml --os Windows
 
+      - name: Sign the shipped DLLs
+        if: ${{ inputs.enterprise }}
+        working-directory: dist/UltiMaker-Cura
+        run: |
+          $unsigned = Get-ChildItem -Path . -Filter *.dll -Recurse -File | Where-Object { (Get-AuthenticodeSignature -LiteralPath $_.FullName).Status -eq 'NotSigned' } | ForEach-Object { $_.FullName }
+          Write-Host "Signing $($unsigned.Count) DLLs"
+          for ($i = 0; $i -lt $unsigned.Count; $i += 50) {
+            $batch = $unsigned[$i..([Math]::Min($i + 49, $unsigned.Count - 1))]
+            & signtool sign /v /fd sha256 /tr http://timestamp.sectigo.com /td sha256 /f C:\actions-runner\code_sign.cer /csp "eToken Base Cryptographic Provider" /kc ${{ secrets.WIN_TOKEN_CONTAINER }} $batch
+            if ($LASTEXITCODE -ne 0) { throw "signtool failed with exit code $LASTEXITCODE" }
+          }
+        timeout-minutes: 30
+
       - name: Create the Windows exe installer (Powershell)
         if: ${{ always() }}
         run: |
