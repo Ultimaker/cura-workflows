@@ -39,6 +39,10 @@ jobs:
       - name: Setup the build environment
         uses: ultimaker/cura-workflows/.github/actions/setup-build-environment@main
         with:
+          conan_wif_provider: ${{ vars.CONAN_WIF_PROVIDER }}
+          conan_wif_project_id: ${{ vars.CONAN_WIF_PROJECT_ID }}
+          conan_wif_public_sa: ${{ vars.CONAN_WIF_PUBLIC_SA }}
+          conan_wif_private_sa: ${{ vars.CONAN_WIF_PRIVATE_SA }}
           private_data: ${{ inputs.private_data }}
           conan_user: ${{ secrets.CONAN_USER }}
           conan_password: ${{ secrets.CONAN_PASS }}

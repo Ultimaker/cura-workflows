@@ -33,25 +33,25 @@ inputs:
     default: true
     type: boolean
 
-  wif_provider:
+  conan_wif_provider:
     description: 'Optional override for GCP WIF provider resource name (defaults to org variable vars.CONAN_WIF_PROVIDER)'
     required: false
     default: ''
     type: string
 
-  wif_project_id:
+  conan_wif_project_id:
     description: 'Optional override for GCP project ID hosting Conan secrets (defaults to org variable vars.CONAN_WIF_PROJECT_ID)'
     required: false
     default: ''
     type: string
 
-  wif_public_sa:
+  conan_wif_public_sa:
     description: 'Optional override for public publisher GCP service account (defaults to org variable vars.CONAN_WIF_PUBLIC_SA)'
     required: false
     default: ''
     type: string
 
-  wif_private_sa:
+  conan_wif_private_sa:
     description: 'Optional override for private publisher GCP service account (defaults to org variable vars.CONAN_WIF_PRIVATE_SA)'
     required: false
     default: ''
@@ -216,13 +216,13 @@ runs:
         fi
 
     - name: Authenticate to GCP via WIF (Public Publisher)
-      if: ${{ inputs.use_wif == 'true' && inputs.private_data != 'true' && github.repository_owner == 'Ultimaker' && (inputs.wif_provider != '' || vars.CONAN_WIF_PROVIDER != '') }}
+      if: ${{ inputs.use_wif == 'true' && inputs.private_data != 'true' && github.repository_owner == 'Ultimaker' && inputs.conan_wif_provider != '' }}
       id: wif-public-auth
       continue-on-error: true
       uses: google-github-actions/auth@v2
       with:
-        workload_identity_provider: ${{ inputs.wif_provider || vars.CONAN_WIF_PROVIDER }}
-        service_account: ${{ inputs.wif_public_sa || vars.CONAN_WIF_PUBLIC_SA }}
+        workload_identity_provider: ${{ inputs.conan_wif_provider }}
+        service_account: ${{ inputs.conan_wif_public_sa }}
 
     - name: Fetch Public Conan Publisher Token (WIF)
       if: ${{ inputs.use_wif == 'true' && inputs.private_data != 'true' && steps.wif-public-auth.outcome == 'success' }}
@@ -231,7 +231,7 @@ runs:
       uses: google-github-actions/get-secretmanager-secrets@v2
       with:
         secrets: |-
-          token:${{ inputs.wif_project_id || vars.CONAN_WIF_PROJECT_ID }}/gitea-conan-public-token
+          token:${{ inputs.conan_wif_project_id }}/gitea-conan-public-token
 
     - name: Login to cura (WIF)
       if: ${{ inputs.use_wif == 'true' && inputs.private_data != 'true' && steps.wif-public-secret.outputs.token != '' }}
@@ -247,8 +247,8 @@ runs:
       if: ${{ inputs.use_wif == 'true' && inputs.private_data == 'true' }}
       uses: google-github-actions/auth@v2
       with:
-        workload_identity_provider: ${{ inputs.wif_provider || vars.CONAN_WIF_PROVIDER }}
-        service_account: ${{ inputs.wif_private_sa || vars.CONAN_WIF_PRIVATE_SA }}
+        workload_identity_provider: ${{ inputs.conan_wif_provider }}
+        service_account: ${{ inputs.conan_wif_private_sa }}
 
     - name: Fetch Private Conan Publisher Token (WIF)
       if: ${{ inputs.use_wif == 'true' && inputs.private_data == 'true' }}
@@ -256,7 +256,7 @@ runs:
       uses: google-github-actions/get-secretmanager-secrets@v2
       with:
         secrets: |-
-          token:${{ inputs.wif_project_id || vars.CONAN_WIF_PROJECT_ID }}/gitea-conan-private-token
+          token:${{ inputs.conan_wif_project_id }}/gitea-conan-private-token
 
     - name: Login to cura-private (WIF)
       if: ${{ inputs.use_wif == 'true' && inputs.private_data == 'true' }}
