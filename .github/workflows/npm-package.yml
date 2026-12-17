@@ -47,6 +47,7 @@ jobs:
           conan_wif_public_sa: ${{ vars.CONAN_WIF_PUBLIC_SA }}
           conan_wif_private_sa: ${{ vars.CONAN_WIF_PRIVATE_SA }}
           private_data: ${{ inputs.private_data }}
+          use_wif: ${{ inputs.private_data }}
           install_system_dependencies: true
           repository_path: _sources
 
