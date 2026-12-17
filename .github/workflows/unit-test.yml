@@ -33,6 +33,8 @@ on:
         default: "ubuntu-latest"
         type: string
 
+permissions:
+  id-token: write
 
 jobs:
   testing:

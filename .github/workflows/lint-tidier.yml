@@ -3,6 +3,9 @@ name: lint-tidier
 on:
   workflow_call:
 
+permissions:
+  id-token: write
+
 jobs:
   lint-tidier-job:
     name: Auto-apply clang-tidy

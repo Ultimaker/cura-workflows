@@ -62,6 +62,9 @@ on:
         description: "The most recent version for the user+channel: <name>/<version>@<user>/<channel>"
         value: ${{ jobs.make-versions.outputs.package_version_latest }}
 
+permissions:
+  id-token: write
+
 jobs:
   make-versions:
     name: Generate version numbers

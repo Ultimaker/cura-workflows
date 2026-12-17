@@ -8,6 +8,9 @@ on:
         default: ''
         type: string
 
+permissions:
+  id-token: write
+
 jobs:
   update-translations:
     name: Update translations

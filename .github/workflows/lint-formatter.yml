@@ -13,6 +13,9 @@ on:
         required: true
         type: string
 
+permissions:
+  id-token: write
+
 jobs:
   lint-formatter-job:
     name: Auto-apply file formatting
