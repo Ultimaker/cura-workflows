@@ -33,6 +33,16 @@ on:
         default: "ubuntu-latest"
         type: string
 
+      private_data:
+        required: false
+        default: false
+        type: boolean
+
+      use_wif:
+        required: false
+        default: false
+        type: boolean
+
 permissions:
   id-token: write
   contents: read
@@ -46,7 +56,8 @@ jobs:
       - name: Setup the build environment
         uses: ultimaker/cura-workflows/.github/actions/setup-build-environment@main
         with:
-          use_wif: false
+          use_wif: ${{ inputs.use_wif || inputs.private_data }}
+          private_data: ${{ inputs.private_data }}
           install_system_dependencies: true
 
       - name: Set package overrides
